@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="CHRONEX — a premium professional stopwatch with lap tracking, session history and export tools." />
+    <meta name="theme-color" content="#080B0A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>CHRONEX — Professional Stopwatch</title>
+    <link rel="stylesheet" href="/src/stopwatch-timer/style.css" />
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <div class="app-shell">
+      <!-- ===================== HEADER ===================== -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2.5" />
+              <path d="M9 2h6" />
+              <path d="M12 2v3" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>CHRONEX</h1>
+            <p>Professional Stopwatch</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle sound effects" title="Sound on/off">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" />
+            </svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="m16 9 6 6" /><path d="m22 9-6 6" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-shortcuts" aria-haspopup="dialog" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main" class="layout">
+        <!-- ===================== LEFT COLUMN / TIMER ===================== -->
+        <section class="panel timer-panel" aria-label="Stopwatch">
+          <div class="mode-switch" role="tablist" aria-label="Timer mode">
+            <button type="button" role="tab" class="mode-tab is-active" data-mode="general" aria-selected="true">General</button>
+            <button type="button" role="tab" class="mode-tab" data-mode="sports" aria-selected="false">Sports</button>
+            <button type="button" role="tab" class="mode-tab" data-mode="running" aria-selected="false">Running</button>
+            <button type="button" role="tab" class="mode-tab" data-mode="gym" aria-selected="false">Gym</button>
+            <button type="button" role="tab" class="mode-tab" data-mode="study" aria-selected="false">Study</button>
+          </div>
+
+          <div class="timer-face" aria-live="off">
+            <div class="timer-glow" aria-hidden="true"></div>
+            <div class="timer-time" id="timer-display" role="timer" aria-label="Elapsed time">
+              <span class="t-seg" id="t-hh">00</span><span class="t-colon">:</span><span class="t-seg" id="t-mm">00</span><span class="t-colon">:</span><span class="t-seg" id="t-ss">00</span><span class="t-colon">:</span><span class="t-seg t-ms" id="t-ms">00</span>
+            </div>
+            <div class="timer-sub" id="timer-status">Ready</div>
+          </div>
+
+          <div class="timer-stats" aria-label="Live statistics">
+            <div class="stat-chip"><span class="stat-label">Laps</span><span class="stat-value" id="live-laps">0</span></div>
+            <div class="stat-chip"><span class="stat-label">Current lap</span><span class="stat-value mono" id="live-current-lap">00:00:00:00</span></div>
+            <div class="stat-chip"><span class="stat-label">Best lap</span><span class="stat-value mono" id="live-best">—</span></div>
+            <div class="stat-chip"><span class="stat-label">Average lap</span><span class="stat-value mono" id="live-avg">—</span></div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary" id="btn-start-pause">
+              <svg class="ico ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
+              <svg class="ico ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+              <span id="start-pause-label">Start</span>
+            </button>
+            <button type="button" class="btn btn-lap" id="btn-lap" disabled>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3" /><path d="m8.5 7.5-2-2" /><path d="m15.5 7.5 2-2" /><path d="M12 8a7 7 0 1 0 .01 0Z" /><path d="M12 10.5V13l2 1.5" /></svg>
+              <span>Lap</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-reset" disabled>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+              <span>Reset</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-save-session" disabled>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" /><path d="M17 21v-8H7v8" /><path d="M7 3v5h8" /></svg>
+              <span>Save session</span>
+            </button>
+          </div>
+
+          <div class="session-meta">
+            <div class="field">
+              <label for="input-session-name">Session name</label>
+              <input type="text" id="input-session-name" maxlength="60" placeholder="e.g. Morning interval training" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="input-activity">Activity</label>
+              <input type="text" id="input-activity" maxlength="60" placeholder="e.g. 5K run" autocomplete="off" />
+            </div>
+            <div class="field field-wide">
+              <label for="input-notes">Notes</label>
+              <input type="text" id="input-notes" maxlength="200" placeholder="Optional notes for this session" autocomplete="off" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== RIGHT COLUMN / LAPS + EXPORT ===================== -->
+        <section class="panel laps-panel" aria-label="Lap history">
+          <div class="panel-head">
+            <h2>Lap history</h2>
+            <div class="panel-head-actions">
+              <button type="button" class="chip-btn" id="btn-sort" aria-label="Toggle lap sort order">Newest first</button>
+              <button type="button" class="chip-btn chip-danger" id="btn-clear-laps" disabled>Clear laps</button>
+            </div>
+          </div>
+
+          <div class="lap-summary" id="lap-summary">
+            <div class="lap-stat"><span class="lap-stat-label">Fastest</span><span class="lap-stat-value mono" id="sum-fastest">—</span></div>
+            <div class="lap-stat"><span class="lap-stat-label">Slowest</span><span class="lap-stat-value mono" id="sum-slowest">—</span></div>
+            <div class="lap-stat"><span class="lap-stat-label">Average</span><span class="lap-stat-value mono" id="sum-average">—</span></div>
+            <div class="lap-stat"><span class="lap-stat-label">Total</span><span class="lap-stat-value mono" id="sum-total">00:00:00:00</span></div>
+          </div>
+
+          <div class="lap-table-wrap" id="lap-table-wrap" tabindex="0" aria-label="Lap list">
+            <table class="lap-table" aria-live="off">
+              <thead>
+                <tr>
+                  <th scope="col">Lap</th>
+                  <th scope="col">Lap time</th>
+                  <th scope="col">Total</th>
+                  <th scope="col"><span class="visually-hidden">Rating</span></th>
+                  <th scope="col"><span class="visually-hidden">Delete</span></th>
+                </tr>
+              </thead>
+              <tbody id="lap-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="laps-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
+              <p>No laps yet</p>
+              <span>Press <kbd>L</kbd> or tap Lap to record your first split.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== EXPORT CENTER ===================== -->
+        <section class="panel export-panel" aria-label="Export center">
+          <div class="panel-head">
+            <h2>Export center</h2>
+          </div>
+          <p class="panel-sub">Download the current stopwatch report or print it directly.</p>
+          <div class="export-grid">
+            <button type="button" class="export-card" id="export-csv">
+              <span class="export-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /></svg>
+              </span>
+              <span class="export-name">Lap history CSV</span>
+              <span class="export-desc">Spreadsheet of every lap</span>
+            </button>
+            <button type="button" class="export-card" id="export-txt">
+              <span class="export-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" /></svg>
+              </span>
+              <span class="export-name">Report TXT</span>
+              <span class="export-desc">Plain-text summary</span>
+            </button>
+            <button type="button" class="export-card" id="export-json">
+              <span class="export-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M9 13c-1.5 0-1.5 3-3 3 1.5 0 1.5 3 3 3" /><path d="M15 13c1.5 0 1.5 3 3 3-1.5 0-1.5 3-3 3" /></svg>
+              </span>
+              <span class="export-name">Report JSON</span>
+              <span class="export-desc">Structured data export</span>
+            </button>
+            <button type="button" class="export-card" id="export-print">
+              <span class="export-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6Z" /></svg>
+              </span>
+              <span class="export-name">Print / PDF</span>
+              <span class="export-desc">Use your browser to save as PDF</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ===================== DASHBOARD ===================== -->
+        <section class="panel dashboard-panel" aria-label="Dashboard">
+          <div class="panel-head">
+            <h2>Dashboard</h2>
+            <div class="panel-head-actions">
+              <button type="button" class="chip-btn" id="btn-export-sessions">Export all sessions</button>
+            </div>
+          </div>
+
+          <div class="dash-cards">
+            <article class="dash-card">
+              <span class="dash-label">Sessions</span>
+              <span class="dash-value" id="dash-sessions">0</span>
+            </article>
+            <article class="dash-card">
+              <span class="dash-label">Total recorded time</span>
+              <span class="dash-value mono" id="dash-total-time">00:00:00:00</span>
+            </article>
+            <article class="dash-card">
+              <span class="dash-label">Total laps</span>
+              <span class="dash-value" id="dash-total-laps">0</span>
+            </article>
+            <article class="dash-card">
+              <span class="dash-label">Best performance</span>
+              <span class="dash-value mono" id="dash-best">—</span>
+              <span class="dash-foot" id="dash-best-meta">No laps recorded yet</span>
+            </article>
+          </div>
+
+          <div class="dash-section-head">
+            <h3>Recent sessions</h3>
+          </div>
+          <div class="session-list" id="session-list" tabindex="0" aria-label="Saved sessions"></div>
+          <div class="empty-state" id="sessions-empty">
+            <p>No saved sessions</p>
+            <span>Save a finished session and it will appear here — even after a refresh.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>CHRONEX — built for precision. Time is measured with millisecond accuracy and keeps running accurately even in background tabs.</p>
+      </footer>
+    </div>
+
+    <!-- ===================== SESSION MODAL ===================== -->
+    <div class="modal-backdrop" id="modal-session" role="dialog" aria-modal="true" aria-labelledby="session-modal-title" hidden>
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="session-modal-title">Session details</h3>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="session-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ===================== SHORTCUTS MODAL ===================== -->
+    <div class="modal-backdrop" id="modal-shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" hidden>
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="shortcuts-title">Keyboard shortcuts</h3>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="modal-body shortcuts-body">
+          <ul class="shortcut-list">
+            <li><span>Start / Pause</span><span class="keys"><kbd>Space</kbd></span></li>
+            <li><span>Reset</span><span class="keys"><kbd>R</kbd></span></li>
+            <li><span>Record lap</span><span class="keys"><kbd>L</kbd></span></li>
+            <li><span>Close dialogs</span><span class="keys"><kbd>Esc</kbd></span></li>
+          </ul>
+          <p class="shortcut-note">Shortcuts are disabled while typing in a text field.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CONFIRM MODAL ===================== -->
+    <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="modal modal-small">
+        <div class="modal-head">
+          <h3 id="confirm-title">Are you sure?</h3>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" class="confirm-message"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirm-ok">Yes, clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TOAST ===================== -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <div id="print-report" aria-hidden="true"></div>
+
+    <script type="module" src="/src/stopwatch-timer/script.js"></script>
+  </body>
+</html>
